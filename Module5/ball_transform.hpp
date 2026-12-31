@@ -40,8 +40,17 @@ namespace cg
         // If a sphere collision will occur in t_seconds (0 < t <= dt) make sure to register it
         // If multiple are registered - keep the earliest one
 
-        // contact_normal_world determines which direction the ball bounces after hitting another ball
-        // used in BallTransform::update - dir = dir.reflect(best_norm).normalize();
+        void set_pending_sphere(float t_seconds, const Vector3 &contact_normal_world)
+        {
+            // Accept the collision if no collision is currently scheduled
+            // OR if the new collision happens earlier than the existing one
+            if (!has_sphere_ || t_seconds < t_sphere_)
+            {
+                has_sphere_ = true;
+                t_sphere_ = t_seconds;
+                n_sphere_ = contact_normal_world;
+            }
+        }
 
         /**
          * Ball A will hit Ball B in 0.7 seconds
@@ -75,12 +84,12 @@ namespace cg
 
     private:
         Point3 c;
-        Vector3 dir;
-        float speed;
+        Vector3 dir; // normalized direction vector
+        float speed; // scalar speed (units per second)
         float radius;
 
         bool has_sphere_ = false;
-        float t_sphere = 0.0f;
+        float t_sphere_ = 0.0f;
         Vector3 n_sphere_ = {0, 0, 0};
     };
 }; // namespace cg
